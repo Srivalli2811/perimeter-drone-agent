@@ -10,3 +10,4 @@ def test_quiet_day(): assert not analyse("14:00 | garage | 30 | Woman walking to
 def test_smoke(): assert has("Smoke")
 def test_bad_line(): assert len(analyse("hello")["bad"]) == 1
 def test_query(): assert len(query(db, "trucks")) == 4
+def test_plurals(): assert analyse("01:00 | fence | 30 | Two men climbing")["frames"][0]["objects"] == "person"

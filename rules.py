@@ -1,5 +1,5 @@
 import re, sqlite3
-OBJ = {"person": r"person|man|woman|people|someone|intruder", "truck": r"truck|f-?150|pickup",
+OBJ = {"person": r"person|man|woman|men|women|people|someone|intruder", "truck": r"truck|f-?150|pickup",
        "car": r"car|sedan|suv", "van": r"van", "motorcycle": r"motorcycle|motorbike|bike",
        "animal": r"dog|cat|cow|animal", "package": r"package|parcel|bag", "fire": r"fire|flames|smoke"}
 SAMPLE = """00:01 | main gate | 30 | Man in a black hoodie standing at the gate
@@ -25,8 +25,8 @@ def analyse(text):
             bad.append(line)
     for time, zone, alt, desc in sorted(rows, key=lambda r: mins(r[0])):
         zone, t = zone.lower(), mins(time)
-        d = re.sub(r"\b(no|without)\s+(\w+\s)?(people|person|one|vehicles?|cars?|trucks?|smoke|fire)\b", "", desc.lower())
-        objs = [k for k, v in OBJ.items() if re.search(rf"\b({v})\b", d)]
+        d = re.sub(r"\b(no|without)\s+(\w+\s)?(people|persons?|one|men|vehicles?|cars?|trucks?|vans?|dogs?|animals?|packages?|bags?|smoke|fire)(\s+or\s+(people|persons?|one|men|vehicles?|cars?|trucks?|vans?|dogs?|animals?|packages?|bags?|smoke|fire))*\b", "", desc.lower())
+        objs = [k for k, v in OBJ.items() if re.search(rf"\b({v})(s|es)?\b", d)]
         color = re.search(r"\b(blue|red|black|white|silver|green|grey|gray)\b", d)
         frames.append(dict(time=time, zone=zone, altitude=float(alt), description=desc, objects=", ".join(objs)))
         def add(level, msg, action):
