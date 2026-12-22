@@ -4,7 +4,8 @@ from google import genai
 from google.genai import types
 from rules import SAMPLE, analyse, index, query
 
-MODEL = "gemini-2.5-flash"
+MODEL = "gemini-3.5-flash-lite"
+
 st.set_page_config(page_title="Perimeter: drone security analyst", layout="wide")
 
 def ask_model(contents, system):
