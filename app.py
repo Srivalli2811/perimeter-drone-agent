@@ -1,16 +1,23 @@
-import base64, json
+import json
 import streamlit as st
-import anthropic
+from google import genai
+from google.genai import types
 from rules import SAMPLE, analyse, index, query
 
-MODEL = "claude-haiku-5-5"
+MODEL = "gemini-2.5-flash"
 st.set_page_config(page_title="Perimeter: drone security analyst", layout="wide")
 
-def ask_model(content, system):
-    client = anthropic.Anthropic(api_key=st.secrets["ANTHROPIC_API_KEY"])
-    r = client.messages.create(model=MODEL, max_tokens=1000, system=system,
-                               messages=[{"role": "user", "content": content}])
-    return " ".join(b.text for b in r.content if b.type == "text").strip()
+def ask_model(contents, system):
+    client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
+    r = client.models.generate_content(
+        model=MODEL,
+        contents=contents,
+        config=types.GenerateContentConfig(
+            system_instruction=system,
+            max_output_tokens=1000,
+        ),
+    )
+    return (r.text or "").strip()
 
 CAPTION = """You describe one frame from a security drone in a single factual sentence.
 Name people with clothing colour, vehicles with colour and type, packages, animals, smoke or fire.
@@ -28,9 +35,8 @@ with st.expander("Add a frame from an image"):
     alt = c.number_input("Altitude (m)", 0, 500, 30)
     if st.button("Describe and add", disabled=img is None):
         try:
-            data = base64.b64encode(img.getvalue()).decode()
-            caption = ask_model([{"type": "image", "source": {"type": "base64", "media_type": img.type, "data": data}},
-                                 {"type": "text", "text": "Describe this frame."}], CAPTION)
+            image_part = types.Part.from_bytes(data=img.getvalue(), mime_type=img.type)
+            caption = ask_model([image_part, "Describe this frame."], CAPTION)
             st.session_state.feed += f"\n{time} | {zone} | {alt} | {' '.join(caption.split())}"
             st.success(caption)
         except Exception as e:
